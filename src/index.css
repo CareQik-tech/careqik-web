@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /*
+   * Official Logo Colours (Locked):
+   * #14C38E and #FF7F3F are exact brand assets and must not be altered or darkened.
+   * Accessible WCAG contrast is achieved by pairing them with #0F172A text,
+   * neutral backgrounds, and alpha opacity tints (e.g. bg-brand-green/15).
+   */
+  --color-brand-green: #14C38E;
+  --color-brand-orange: #FF7F3F;
+
+  /* Neutral Surfaces, Borders & Text */
+  --color-surface-white: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-light: #F8FAFC;
+  --color-surface-subtle: #F8FAFC;
+  --color-text-primary: #0F172A;
+  --color-navy: #0F172A;
+  --color-border-neutral: #E2E8F0;
+  --color-border-subtle: #E2E8F0;
+  --color-border-hairline: #E2E8F0;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--color-surface, #FFFFFF);
+    color: var(--color-navy, #0F172A);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-green, #14C38E);
+    outline-offset: 2px;
+  }
+}
