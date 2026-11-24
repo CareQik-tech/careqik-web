@@ -34,13 +34,16 @@ export const siteConfig = {
       email: 'contact@careqik.com',
       isEmailConfigured: true,
 
-      // WhatsApp helpline; digits only with country code (e.g. '919315021919') for wa.me direct links
-      whatsappNumber: '919315021919',
-      isWhatsAppConfigured: true,
-
-      // Business phone for display and tel: link (e.g. '+91 93150 21919')
+      // Note: CareQik intentionally uses separate numbers for direct phone calls vs. WhatsApp bookings.
+      // Voice call number ONLY (for direct voice calls and tel: links; never used for WhatsApp):
       phone: '+91 93150 21919',
+      phoneHref: 'tel:+919315021919',
       isPhoneConfigured: true,
+
+      // WhatsApp helpline ONLY (for wa.me direct links and booking flows; never used for voice calls):
+      whatsappDisplay: '+91 91961 16651',
+      whatsappNumber: '919196116651',
+      isWhatsAppConfigured: true,
 
       // Operational address; conditionally rendered in the UI only when isAddressConfigured is true
       address: '',
@@ -62,6 +65,13 @@ export const siteConfig = {
     },
 
     /**
+     * Helper returning the formatted voice call tel: URL directly.
+     */
+    getTelUrl: (): string => {
+      return siteConfig.brand.contact.phoneHref;
+    },
+
+    /**
      * Builds a normalized, URL-encoded WhatsApp direct messaging link.
      */
     getWhatsAppUrl: (customMessage?: string): { url: string; isPlaceholder: boolean } => {
@@ -76,6 +86,13 @@ export const siteConfig = {
         isPlaceholder: !siteConfig.brand.contact.isWhatsAppConfigured,
       };
     },
+  },
+
+  /**
+   * Helper returning the formatted voice call tel: URL directly.
+   */
+  getTelUrl: (): string => {
+    return siteConfig.brand.contact.phoneHref;
   },
 
   /**

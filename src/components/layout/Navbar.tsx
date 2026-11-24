@@ -20,6 +20,7 @@ const navLinks = [
  */
 export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
   // Closes the mobile drawer smoothly when navigating to an anchor section
@@ -41,16 +42,32 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
         </div>
 
         <nav
-          className="hidden md:flex items-center gap-8"
+          className="hidden md:flex items-center gap-1"
           aria-label="Main Navigation"
+          onMouseLeave={() => setHoveredNav(null)}
         >
           {navLinks.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              className="text-[15px] font-medium text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-4 transition-all"
+              onMouseEnter={() => setHoveredNav(link.label)}
+              onFocus={() => setHoveredNav(link.label)}
+              onBlur={() => setHoveredNav(null)}
+              className="relative isolate px-3.5 py-2 rounded-full text-[15px] font-medium text-navy transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60"
             >
-              {link.label}
+              {hoveredNav === link.label && (
+                <motion.span
+                  layoutId="nav-hover-pill"
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : { type: "spring", stiffness: 420, damping: 34 }
+                  }
+                  className="absolute inset-0 rounded-full bg-brand-green/12 z-0 pointer-events-none"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10 pointer-events-none">{link.label}</span>
             </a>
           ))}
         </nav>
@@ -59,13 +76,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
           <button
             type="button"
             onClick={onOpenBooking}
-            className="relative overflow-hidden group hidden sm:inline-flex items-center gap-2 bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy text-[15px] font-semibold px-5 py-2.5 rounded-lg transition-all duration-200 shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
+            className="relative isolate overflow-hidden group hidden sm:inline-flex items-center gap-2 bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy text-[15px] font-semibold px-5 py-2.5 rounded-lg transition-all duration-200 shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
           >
             <span
-              className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
+              className="absolute inset-0 z-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
               aria-hidden="true"
             />
-            <span>Book a Visit</span>
+            <span className="relative z-10">Book a Visit</span>
           </button>
 
           <button
@@ -115,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
                     key={link.label}
                     href={link.href}
                     onClick={handleLinkClick}
-                    className="text-[16px] font-medium text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-4 py-2 transition-all"
+                    className="px-3 py-2.5 rounded-lg text-[16px] font-medium text-navy hover:bg-brand-green/10 active:bg-brand-green/15 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60"
                   >
                     {link.label}
                   </a>
@@ -129,13 +146,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
                     handleLinkClick();
                     onOpenBooking?.();
                   }}
-                  className="relative overflow-hidden group w-full inline-flex items-center justify-center gap-2 bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy text-[15px] font-semibold px-5 py-3 rounded-lg transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
+                  className="relative isolate overflow-hidden group w-full inline-flex items-center justify-center gap-2 bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy text-[15px] font-semibold px-5 py-3 rounded-lg transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
                 >
                   <span
-                    className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
+                    className="absolute inset-0 z-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
                     aria-hidden="true"
                   />
-                  <span>Book a Visit</span>
+                  <span className="relative z-10">Book a Visit</span>
                 </button>
               </div>
             </div>

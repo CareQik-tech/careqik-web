@@ -102,7 +102,7 @@ export const CareOptions = ({ onSelectPackage }: CareOptionsProps) => {
                   <button
                     type="button"
                     onClick={() => onSelectPackage(pkg)}
-                    className="group flex-1 bg-white hover:bg-surface-subtle hover:border-slate-400 active:scale-[0.98] text-navy border border-slate-300 text-sm font-semibold px-3 sm:px-3.5 xl:px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer shadow-2xs motion-reduce:hover:transform-none motion-reduce:transition-none"
+                    className="group flex-1 bg-white hover:bg-surface-subtle hover:border-slate-400 active:scale-[0.98] text-navy border border-slate-300 text-sm font-semibold px-3 sm:px-3.5 xl:px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
                   >
                     <Info
                       className="w-4 h-4 text-slate-500 group-hover:text-navy group-hover:scale-110 transition-all duration-200 shrink-0"
@@ -117,7 +117,7 @@ export const CareOptions = ({ onSelectPackage }: CareOptionsProps) => {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center justify-center gap-1.5 bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy text-sm font-semibold px-3.5 sm:px-4 xl:px-4 py-2.5 rounded-lg transition-all duration-200 shrink-0 cursor-pointer shadow-2xs motion-reduce:hover:transform-none motion-reduce:transition-none"
+                    className="group inline-flex items-center justify-center gap-1.5 bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy text-sm font-semibold px-3.5 sm:px-4 xl:px-4 py-2.5 rounded-lg transition-all duration-200 shrink-0 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
                   >
                     <MessageCircle className="w-4 h-4 shrink-0 text-navy group-hover:scale-110 transition-transform duration-200" aria-hidden="true" />
                     <span>Book Now</span>
@@ -157,7 +157,7 @@ export const CareOptions = ({ onSelectPackage }: CareOptionsProps) => {
           <button
             type="button"
             onClick={() => setShowAll((prev) => !prev)}
-            className="bg-white hover:bg-surface-subtle text-navy border border-slate-300 text-base font-semibold px-6 py-3 rounded-lg inline-flex items-center gap-2 transition-colors cursor-pointer shadow-none"
+            className="bg-white hover:bg-surface-subtle active:scale-[0.98] text-navy border border-slate-300 text-base font-semibold px-6 py-3 rounded-lg inline-flex items-center gap-2 transition-all duration-200 cursor-pointer shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
           >
             <span>{showAll ? "Show Less" : "View All Care Options"}</span>
             {showAll ? (
@@ -192,7 +192,7 @@ export const CareOptions = ({ onSelectPackage }: CareOptionsProps) => {
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="group bg-white hover:bg-brand-green/10 active:scale-[0.98] text-navy border-2 border-brand-green text-base font-semibold px-6 py-3.5 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-200 shrink-0 cursor-pointer motion-reduce:hover:transform-none motion-reduce:transition-none"
+            className="group bg-white hover:bg-brand-green/10 active:scale-[0.98] text-navy border-2 border-brand-green text-base font-semibold px-6 py-3.5 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-200 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
           >
             <MessageCircle className="w-5 h-5 shrink-0 text-brand-green group-hover:scale-110 transition-transform duration-200" aria-hidden="true" />
             <span>Discuss Your Care Needs</span>

@@ -18,9 +18,7 @@ export const ContactSection: React.FC = () => {
   const email = contact.email;
   const emailHref = `mailto:${email}`;
 
-  const rawPhone = contact.phone || contact.whatsappNumber;
-  const cleanPhone = rawPhone ? rawPhone.replace(/[^\d+]/g, '') : '';
-  const phoneHref = cleanPhone ? `tel:+${cleanPhone.replace(/^\+/, '')}` : '#';
+  const phoneHref = contact.phoneHref;
 
   const whatsappPreFilledMessage =
     'Hi CareQik, I would like to know more about your hospital companion services. Could you please help me with the available care options?';
@@ -76,7 +74,7 @@ export const ContactSection: React.FC = () => {
               <div className="mt-auto pt-6 border-t border-border-hairline">
                 <a
                   href={emailHref}
-                  className="group w-full bg-white hover:bg-brand-green/10 active:scale-[0.98] text-navy border-2 border-brand-green text-sm sm:text-[15px] font-semibold px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-2xs motion-reduce:hover:transform-none motion-reduce:transition-none"
+                  className="group w-full bg-white hover:bg-brand-green/10 active:scale-[0.98] text-navy border-2 border-brand-green text-sm sm:text-[15px] font-semibold px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
                 >
                   <span>Send Email</span>
                   <ArrowRight
@@ -112,7 +110,7 @@ export const ContactSection: React.FC = () => {
               <div className="mt-auto pt-6 border-t border-border-hairline">
                 <a
                   href={phoneHref}
-                  className="group w-full bg-[#FFF1E9] hover:bg-[#FFE5D6] active:scale-[0.98] text-navy border-2 border-brand-orange text-sm sm:text-[15px] font-semibold px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-2xs motion-reduce:hover:transform-none motion-reduce:transition-none"
+                  className="group w-full bg-[#FFF1E9] hover:bg-[#FFE5D6] active:scale-[0.98] text-navy border-2 border-brand-orange text-sm sm:text-[15px] font-semibold px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
                 >
                   <span>Call Now</span>
                   <ArrowRight
@@ -144,17 +142,19 @@ export const ContactSection: React.FC = () => {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="relative overflow-hidden group w-full bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy text-sm sm:text-[15px] font-semibold px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-sm motion-reduce:hover:transform-none motion-reduce:transition-none"
+                  className="relative isolate overflow-hidden group w-full bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy text-sm sm:text-[15px] font-semibold px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-sm motion-reduce:hover:transform-none motion-reduce:transition-none"
                 >
                   <span
-                    className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
+                    className="absolute inset-0 z-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
                     aria-hidden="true"
                   />
-                  <span>Chat on WhatsApp</span>
-                  <ArrowRight
-                    className="w-4 h-4 shrink-0 text-navy group-hover:translate-x-1 transition-transform duration-200"
-                    aria-hidden="true"
-                  />
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    <span>Chat on WhatsApp</span>
+                    <ArrowRight
+                      className="w-4 h-4 shrink-0 text-navy group-hover:translate-x-1 transition-transform duration-200"
+                      aria-hidden="true"
+                    />
+                  </span>
                 </a>
               </div>
             </div>

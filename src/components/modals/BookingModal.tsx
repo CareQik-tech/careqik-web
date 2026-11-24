@@ -274,13 +274,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
                     <button
                       type="submit"
-                      className="relative overflow-hidden group w-full bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy font-semibold py-2.5 px-4 rounded-lg transition-all duration-200 cursor-pointer flex items-center justify-center text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
+                      className="relative isolate overflow-hidden group w-full bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy font-semibold py-2.5 px-4 rounded-lg transition-all duration-200 cursor-pointer flex items-center justify-center text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
                     >
                       <span
-                        className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
+                        className="absolute inset-0 z-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
                         aria-hidden="true"
                       />
-                      <span>Continue</span>
+                      <span className="relative z-10">Continue</span>
                     </button>
                   </form>
 
@@ -334,13 +334,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setStep("phone")}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-2 transition-all cursor-pointer py-1"
+                      className="group relative isolate inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-green/10 hover:bg-brand-green/20 text-xs font-semibold text-navy transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60"
                     >
                       <ArrowLeft
-                        className="w-3.5 h-3.5 text-brand-green"
+                        className="relative z-10 w-3.5 h-3.5 text-brand-green group-hover:-translate-x-0.5 transition-transform duration-200 ease-out"
                         aria-hidden="true"
                       />
-                      <span>Change number (+91 {phoneNumber})</span>
+                      <span className="relative z-10">Change number (+91 {phoneNumber})</span>
                     </button>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-orange/15 border border-brand-orange/30 text-navy">
                       <span className="w-1 h-1 rounded-full bg-brand-orange" aria-hidden="true" />
@@ -470,13 +470,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
                   <button
                     type="submit"
-                    className="relative overflow-hidden group w-full bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy font-semibold py-2.5 px-4 rounded-lg transition-all duration-200 cursor-pointer flex items-center justify-center text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
+                    className="relative isolate overflow-hidden group w-full bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy font-semibold py-2.5 px-4 rounded-lg transition-all duration-200 cursor-pointer flex items-center justify-center text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
                   >
                     <span
-                      className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
+                      className="absolute inset-0 z-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
                       aria-hidden="true"
                     />
-                    <span>Submit Booking Request</span>
+                    <span className="relative z-10">Submit Booking Request</span>
                   </button>
                 </form>
               )}
@@ -552,13 +552,13 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                       href={whatsAppConfirmationUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 text-xs font-semibold text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-2 transition-all py-1"
+                      className="group relative isolate inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-green/10 hover:bg-brand-green/20 text-xs font-semibold text-navy transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60"
                     >
                       <MessageCircle
-                        className="w-3.5 h-3.5 shrink-0 text-brand-green"
+                        className="relative z-10 w-3.5 h-3.5 shrink-0 text-brand-green group-hover:scale-110 transition-transform duration-200"
                         aria-hidden="true"
                       />
-                      <span>Need faster assistance? Chat on WhatsApp</span>
+                      <span className="relative z-10">Need faster assistance? Chat on WhatsApp</span>
                     </a>
                   </div>
 

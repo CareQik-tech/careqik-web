@@ -43,10 +43,10 @@ export const FaqSection = () => {
                 href={whatsappInquiryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-4 transition-all"
+                className="group relative isolate inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 bg-brand-green/10 hover:bg-brand-green/20 text-[15px] font-semibold text-navy transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60"
               >
-                <span>Ask us on WhatsApp</span>
-                <ArrowRight className="w-4 h-4 shrink-0 text-brand-green" aria-hidden="true" />
+                <span className="relative z-10">Ask us on WhatsApp</span>
+                <ArrowRight className="relative z-10 w-4 h-4 shrink-0 text-brand-green group-hover:translate-x-0.5 transition-transform duration-200 ease-out" aria-hidden="true" />
               </a>
             </div>
           </FadeIn>

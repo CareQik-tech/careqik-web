@@ -56,7 +56,7 @@ export const AboutAndVerification = ({
               <button
                 type="button"
                 onClick={onOpenVerification}
-                className="group bg-white hover:bg-brand-green/10 active:scale-[0.98] text-navy border-2 border-brand-green text-base font-semibold px-6 py-3 rounded-lg inline-flex items-center gap-2 transition-all duration-200 cursor-pointer motion-reduce:hover:transform-none motion-reduce:transition-none"
+                className="group bg-white hover:bg-brand-green/10 active:scale-[0.98] text-navy border-2 border-brand-green text-base font-semibold px-6 py-3 rounded-lg inline-flex items-center gap-2 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
               >
                 <span>View Certifications &amp; Approvals</span>
                 <ArrowRight className="w-4 h-4 shrink-0 text-brand-green group-hover:translate-x-1 transition-transform duration-200" aria-hidden="true" />
@@ -124,7 +124,7 @@ export const AboutAndVerification = ({
 
               {/* Card Footer External Link */}
               <div className="mt-6 pt-5 border-t border-border-hairline">
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="text-slate-600">
                     Questions about our credentials?
                   </span>
@@ -132,11 +132,11 @@ export const AboutAndVerification = ({
                     href={credentialsInquiryUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-4 transition-all shrink-0"
+                    className="group relative isolate inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 bg-brand-green/10 hover:bg-brand-green/20 text-navy font-semibold transition-colors duration-200 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60"
                   >
-                    <span>Contact us</span>
+                    <span className="relative z-10">Contact us</span>
                     <ArrowRight
-                      className="w-4 h-4 shrink-0 text-brand-green"
+                      className="relative z-10 w-3.5 h-3.5 shrink-0 text-brand-green group-hover:translate-x-0.5 transition-transform duration-200 ease-out"
                       aria-hidden="true"
                     />
                   </a>

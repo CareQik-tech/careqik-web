@@ -132,39 +132,28 @@ export const Footer: React.FC = () => {
             <h3 className="text-sm font-semibold uppercase tracking-wider text-navy">
               Quick Links
             </h3>
-            <ul className="mt-4 space-y-3 text-[15px] text-slate-600">
-              <li>
-                <a
-                  href="#top"
-                  className="hover:text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-4 transition-all"
-                >
-                  Home
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#care-options"
-                  className="hover:text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-4 transition-all"
-                >
-                  Care Options
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#about"
-                  className="hover:text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-4 transition-all"
-                >
-                  About Us
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#contact"
-                  className="hover:text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-4 transition-all"
-                >
-                  Contact
-                </a>
-              </li>
+            <ul className="mt-4 space-y-2 text-[15px] text-slate-600">
+              {[
+                { label: "Home", href: "#top" },
+                { label: "Care Options", href: "#care-options" },
+                { label: "About Us", href: "#about" },
+                { label: "Contact", href: "#contact" },
+              ].map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    className="group inline-flex items-center gap-2 text-slate-600 hover:text-navy transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60 rounded py-0.5"
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-brand-green opacity-0 scale-0 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 ease-out shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span className="group-hover:translate-x-1 transition-transform duration-200 ease-out">
+                      {link.label}
+                    </span>
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -184,38 +173,44 @@ export const Footer: React.FC = () => {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-4 font-medium transition-all"
+                  className="group inline-flex items-center text-navy font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60 rounded"
                 >
-                  Chat on WhatsApp
+                  <span className="group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
+                    Chat on WhatsApp
+                  </span>
                 </a>
               </li>
 
               {/* Email */}
-              <li className="flex items-center gap-2.5">
+              <li className="group/item flex items-center gap-2.5">
                 <Mail
-                  className="w-4 h-4 text-slate-400 shrink-0"
+                  className="w-4 h-4 text-slate-400 group-hover/item:text-brand-green shrink-0 transition-colors duration-200"
                   aria-hidden="true"
                 />
                 <a
                   href={`mailto:${contact.email}`}
-                  className="hover:text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-4 transition-all"
+                  className="group inline-flex items-center hover:text-navy transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60 rounded"
                 >
-                  {contact.email}
+                  <span className="group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
+                    {contact.email}
+                  </span>
                 </a>
               </li>
 
               {/* Phone */}
               {contact.isPhoneConfigured && contact.phone && (
-                <li className="flex items-center gap-2.5">
+                <li className="group/item flex items-center gap-2.5">
                   <Phone
-                    className="w-4 h-4 text-slate-400 shrink-0"
+                    className="w-4 h-4 text-slate-400 group-hover/item:text-brand-green shrink-0 transition-colors duration-200"
                     aria-hidden="true"
                   />
                   <a
-                    href={`tel:+${contact.whatsappNumber}`}
-                    className="hover:text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-4 transition-all"
+                    href={contact.phoneHref}
+                    className="group inline-flex items-center hover:text-navy transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60 rounded"
                   >
-                    {contact.phone}
+                    <span className="group-hover:translate-x-0.5 transition-transform duration-200 ease-out">
+                      {contact.phone}
+                    </span>
                   </a>
                 </li>
               )}
@@ -260,15 +255,21 @@ export const Footer: React.FC = () => {
             <h3 className="text-sm font-semibold uppercase tracking-wider text-navy">
               Legal
             </h3>
-            <ul className="mt-4 space-y-3 text-[15px] text-slate-600">
+            <ul className="mt-4 space-y-2 text-[15px] text-slate-600">
               {legalLinks.map((item) => (
                 <li key={item.label}>
                   {item.isConfigured ? (
                     <a
                       href={item.url}
-                      className="hover:text-navy hover:underline hover:decoration-brand-green hover:decoration-2 hover:underline-offset-4 transition-all"
+                      className="group inline-flex items-center gap-2 text-slate-600 hover:text-navy transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60 rounded py-0.5"
                     >
-                      {item.label}
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-brand-green opacity-0 scale-0 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 ease-out shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="group-hover:translate-x-1 transition-transform duration-200 ease-out">
+                        {item.label}
+                      </span>
                     </a>
                   ) : (
                     <span
