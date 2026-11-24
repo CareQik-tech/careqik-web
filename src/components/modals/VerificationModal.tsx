@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { X, ShieldCheck, Lock, MessageCircle } from "lucide-react";
 import { KineticButton } from "../ui/KineticButton";
 import { siteConfig } from "../../config/siteConfig";
+import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 
 export interface VerificationModalProps {
   isOpen: boolean;
@@ -24,9 +25,17 @@ export const VerificationModal = ({
     (item) => item.approvedForPublicDisplay,
   );
 
-  // Accessibility: Handle Escape key & body scroll lock
+  const modalRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+
+  // Manage reference-counted scroll locking
+  useBodyScrollLock(isOpen);
+
+  // Accessibility: Handle Escape key & focus restoration
   useEffect(() => {
     if (!isOpen) return;
+
+    triggerRef.current = document.activeElement as HTMLElement;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -35,25 +44,27 @@ export const VerificationModal = ({
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = originalOverflow;
+      if (triggerRef.current) {
+        triggerRef.current.focus({ preventScroll: true });
+      }
     };
   }, [isOpen, onClose]);
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+        >
           {/* Backdrop Overlay */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+          <div
             onClick={onClose}
             className="fixed inset-0 bg-navy/45 backdrop-blur-[2px]"
             aria-hidden="true"
@@ -61,6 +72,7 @@ export const VerificationModal = ({
 
           {/* Modal Container */}
           <motion.div
+            ref={modalRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="verification-modal-title"
@@ -219,7 +231,7 @@ export const VerificationModal = ({
               </KineticButton>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>
   );

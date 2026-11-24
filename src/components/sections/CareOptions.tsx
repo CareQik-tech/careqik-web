@@ -15,13 +15,18 @@ import type { ServicePackage } from "../../types/careqik";
 
 export interface CareOptionsProps {
   onSelectPackage: (pkg: ServicePackage) => void;
+  onBookPackage?: (packageName: string) => void;
 }
 
 /**
  * Care Options Section
- * Unified grid of 8 care packages (6 initial + 2 expandable). Triggers package details modal on select.
+ * Unified grid of 8 care packages (6 initial + 2 expandable). Triggers package details modal on select
+ * and package-specific booking modal on book.
  */
-export const CareOptions = ({ onSelectPackage }: CareOptionsProps) => {
+export const CareOptions = ({
+  onSelectPackage,
+  onBookPackage,
+}: CareOptionsProps) => {
   const [showAll, setShowAll] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const allPackages = siteConfig.carePackages;
@@ -113,11 +118,8 @@ export const CareOptions = ({ onSelectPackage }: CareOptionsProps) => {
                   </button>
 
                   <KineticButton
-                    href={siteConfig.getWhatsAppUrl(
-                      `Hi CareQik, I'd like to book the ${pkg.name} package. Please share the availability and booking details.`,
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    type="button"
+                    onClick={() => onBookPackage?.(pkg.name)}
                     leadingIcon={
                       <MessageCircle
                         className="w-4 h-4 shrink-0 text-navy group-hover:scale-110 transition-transform duration-200"

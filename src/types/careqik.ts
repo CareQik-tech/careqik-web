@@ -25,22 +25,6 @@ export interface ServicePackage {
   initiallyVisible: boolean;
 }
 
-export interface BookingFormState {
-  bookingFor: "self" | "family";
-  patientName: string;
-  patientAge: string;
-  patientGender: string;
-  patientPhone: string;
-  packageId: string;
-  coverage: CoverageType;
-  medicalReason: string;
-  medicationsAndAllergies: string;
-  mobilityNeeds: string[];
-  behavioralNotes: string[];
-  genderPreference: "Any" | "Female" | "Male";
-  legalConsentAccepted: boolean;
-}
-
 export interface QuickTrustItem {
   id: string;
   title: string;
@@ -117,21 +101,6 @@ export interface VerificationModalConfig {
   credentials: BusinessCredential[];
   additionalVerificationNote: string;
   privacyNote: string;
-  whatsAppCtaMessage: string;
-}
-
-export interface VerificationModalContent {
-  title: string;
-  businessCredentials: {
-    label: string;
-    statusText: string;
-    note: string;
-  };
-  coordinatorVerification: {
-    title: string;
-    points: string[];
-  };
-  privacyStatement: string;
   whatsAppCtaMessage: string;
 }
 
