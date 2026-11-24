@@ -1,5 +1,6 @@
 import { MessageCircle, ArrowRight } from "lucide-react";
 import { FadeIn } from "../ui/MotionPrimitives";
+import { KineticButton } from "../ui/KineticButton";
 import { siteConfig } from "../../config/siteConfig";
 
 /**
@@ -43,21 +44,20 @@ export const Hero = () => {
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-3.5">
-              <a
+              <KineticButton
                 href={whatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative isolate overflow-hidden group bg-brand-green hover:shadow-lg hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy text-base font-semibold px-6 py-3.5 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-200 shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
+                leadingIcon={
+                  <MessageCircle
+                    className="w-5 h-5 shrink-0 text-navy group-hover:scale-110 transition-transform duration-200"
+                    aria-hidden="true"
+                  />
+                }
+                className="px-6 py-3.5 text-base"
               >
-                <span
-                  className="absolute inset-0 z-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
-                  aria-hidden="true"
-                />
-                <span className="relative z-10 inline-flex items-center gap-2">
-                  <MessageCircle className="w-5 h-5 shrink-0 text-navy group-hover:scale-110 transition-transform duration-200" aria-hidden="true" />
-                  <span>Book on WhatsApp</span>
-                </span>
-              </a>
+                Book on WhatsApp
+              </KineticButton>
 
               <a
                 href="#care-options"

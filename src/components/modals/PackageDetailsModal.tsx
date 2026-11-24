@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { X, Clock, CheckCircle2, MessageCircle } from "lucide-react";
+import { KineticButton } from "../ui/KineticButton";
 import { siteConfig } from "../../config/siteConfig";
 import type { ServicePackage } from "../../types/careqik";
 
@@ -215,23 +216,19 @@ export const PackageDetailsModal = ({
                 confirmation.
               </p>
 
-              <a
+              <KineticButton
                 href={siteConfig.getWhatsAppUrl(
                   `Hi CareQik, I'd like to book the ${selectedPackage.name} package. Please share the availability and booking details.`,
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative isolate overflow-hidden group bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy text-base font-semibold px-5 py-3 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-200 shrink-0 cursor-pointer motion-reduce:hover:transform-none motion-reduce:transition-none"
-              >
-                <span
-                  className="absolute inset-0 z-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
-                  aria-hidden="true"
-                />
-                <span className="relative z-10 inline-flex items-center gap-2">
+                leadingIcon={
                   <MessageCircle className="w-5 h-5 shrink-0 text-navy group-hover:scale-105 transition-transform duration-200" aria-hidden="true" />
-                  <span>Book Now</span>
-                </span>
-              </a>
+                }
+                className="text-base px-5 py-3 shrink-0"
+              >
+                Book Now
+              </KineticButton>
             </div>
           </motion.div>
         </div>

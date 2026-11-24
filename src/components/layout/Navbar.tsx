@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { CareQikLogo } from "../ui/CareQikLogo";
+import { KineticButton } from "../ui/KineticButton";
 
 export interface NavbarProps {
   onOpenBooking?: () => void;
@@ -73,17 +74,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
         </nav>
 
         <div className="flex items-center gap-3">
-          <button
-            type="button"
+          <KineticButton
             onClick={onOpenBooking}
-            className="relative isolate overflow-hidden group hidden sm:inline-flex items-center gap-2 bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy text-[15px] font-semibold px-5 py-2.5 rounded-lg transition-all duration-200 shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
+            className="hidden sm:inline-flex px-5 py-2.5 text-[15px]"
           >
-            <span
-              className="absolute inset-0 z-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
-              aria-hidden="true"
-            />
-            <span className="relative z-10">Book a Visit</span>
-          </button>
+            Book a Visit
+          </KineticButton>
 
           <button
             type="button"
@@ -140,20 +136,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
               </nav>
 
               <div className="pt-3 border-t border-border-hairline">
-                <button
-                  type="button"
+                <KineticButton
                   onClick={() => {
                     handleLinkClick();
                     onOpenBooking?.();
                   }}
-                  className="relative isolate overflow-hidden group w-full inline-flex items-center justify-center gap-2 bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy text-[15px] font-semibold px-5 py-3 rounded-lg transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
+                  className="w-full px-5 py-3 text-[15px]"
                 >
-                  <span
-                    className="absolute inset-0 z-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
-                    aria-hidden="true"
-                  />
-                  <span className="relative z-10">Book a Visit</span>
-                </button>
+                  Book a Visit
+                </KineticButton>
               </div>
             </div>
           </motion.div>

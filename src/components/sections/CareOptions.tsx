@@ -9,6 +9,7 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { FadeIn } from "../ui/MotionPrimitives";
+import { KineticButton } from "../ui/KineticButton";
 import { siteConfig } from "../../config/siteConfig";
 import type { ServicePackage } from "../../types/careqik";
 
@@ -111,17 +112,22 @@ export const CareOptions = ({ onSelectPackage }: CareOptionsProps) => {
                     <span>Know More</span>
                   </button>
 
-                  <a
+                  <KineticButton
                     href={siteConfig.getWhatsAppUrl(
                       `Hi CareQik, I'd like to book the ${pkg.name} package. Please share the availability and booking details.`,
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center justify-center gap-1.5 bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy text-sm font-semibold px-3.5 sm:px-4 xl:px-4 py-2.5 rounded-lg transition-all duration-200 shrink-0 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
+                    leadingIcon={
+                      <MessageCircle
+                        className="w-4 h-4 shrink-0 text-navy group-hover:scale-110 transition-transform duration-200"
+                        aria-hidden="true"
+                      />
+                    }
+                    className="px-3.5 sm:px-4 xl:px-4 py-2.5 text-sm shrink-0 shadow-2xs"
                   >
-                    <MessageCircle className="w-4 h-4 shrink-0 text-navy group-hover:scale-110 transition-transform duration-200" aria-hidden="true" />
-                    <span>Book Now</span>
-                  </a>
+                    Book Now
+                  </KineticButton>
                 </div>
               </div>
             );

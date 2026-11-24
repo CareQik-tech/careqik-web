@@ -12,6 +12,7 @@ import {
   Phone,
 } from "lucide-react";
 import { siteConfig } from "../../config/siteConfig";
+import { KineticButton } from "../ui/KineticButton";
 
 export interface BookingModalProps {
   isOpen: boolean;
@@ -272,16 +273,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                       )}
                     </div>
 
-                    <button
+                    <KineticButton
                       type="submit"
-                      className="relative isolate overflow-hidden group w-full bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy font-semibold py-2.5 px-4 rounded-lg transition-all duration-200 cursor-pointer flex items-center justify-center text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
+                      className="w-full py-2.5 px-4 text-[15px]"
                     >
-                      <span
-                        className="absolute inset-0 z-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
-                        aria-hidden="true"
-                      />
-                      <span className="relative z-10">Continue</span>
-                    </button>
+                      Continue
+                    </KineticButton>
                   </form>
 
                   {/* OR Divider */}
@@ -468,16 +465,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     any booking. No advance payment is charged right now.
                   </p>
 
-                  <button
+                  <KineticButton
                     type="submit"
-                    className="relative isolate overflow-hidden group w-full bg-brand-green hover:shadow-md hover:shadow-brand-green/25 hover:-translate-y-0.5 active:scale-[0.98] text-navy font-semibold py-2.5 px-4 rounded-lg transition-all duration-200 cursor-pointer flex items-center justify-center text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 motion-reduce:hover:transform-none motion-reduce:transition-none"
+                    className="w-full py-2.5 px-4 text-[15px]"
                   >
-                    <span
-                      className="absolute inset-0 z-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none motion-reduce:hidden"
-                      aria-hidden="true"
-                    />
-                    <span className="relative z-10">Submit Booking Request</span>
-                  </button>
+                    Submit Booking Request
+                  </KineticButton>
                 </form>
               )}
 
