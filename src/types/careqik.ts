@@ -147,3 +147,73 @@ export interface FaqItem {
   answer: string;
   category?: string;
 }
+
+/**
+ * Canonical Portal / App Domain Schemas
+ * Shared across src/mocks/, src/services/, and src/pages/
+ */
+export interface CarePackage {
+  id: string;
+  title: string;
+  category: string;
+  price: number;
+  durationDays: number;
+  includesNurseVisit: boolean;
+  summary: string;
+  features: string[];
+}
+
+export type BookingStatus =
+  | "pending"
+  | "confirmed"
+  | "in_progress"
+  | "completed"
+  | "cancelled";
+
+export interface CareBooking {
+  id: string;
+  packageId: string;
+  packageTitle: string;
+  patientName: string;
+  patientAge: number;
+  phone: string;
+  address: string;
+  scheduledDate: string;
+  timeSlot: string;
+  status: BookingStatus;
+  totalAmount: number;
+}
+
+export type CreateBookingInput = Omit<CareBooking, "id" | "status">;
+
+export interface VisitVitals {
+  bloodPressure: string;
+  heartRate: number;
+  spo2: number;
+  temperature: string;
+}
+
+export interface VisitReport {
+  id: string;
+  bookingId: string;
+  patientName: string;
+  nurseName: string;
+  visitDate: string;
+  vitals: VisitVitals;
+  notes: string;
+  nextVisitDate: string | null;
+}
+
+export interface OtpSendResponse {
+  success: boolean;
+  message: string;
+  phone: string;
+}
+
+export interface OtpVerifyResponse {
+  success: boolean;
+  token: string;
+  user: {
+    phone: string;
+  };
+}

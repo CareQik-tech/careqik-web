@@ -1,33 +1,43 @@
-import { useState } from 'react';
-import { Navbar } from './components/layout/Navbar';
-import { Hero } from './components/sections/Hero';
-import { QuickTrustHighlights } from './components/sections/QuickTrustHighlights';
-import { WhoCareQikHelps } from './components/sections/WhoCareQikHelps';
-import { HowCareQikWorks } from './components/sections/HowCareQikWorks';
-import { CareOptions } from './components/sections/CareOptions';
-import { WhyChooseCareQik } from './components/sections/WhyChooseCareQik';
-import { FamilyUpdatesTracking } from './components/sections/FamilyUpdatesTracking';
-import { AboutAndVerification } from './components/sections/AboutAndVerification';
-import { MeetCoordinators } from './components/sections/MeetCoordinators';
-import { Testimonials } from './components/sections/Testimonials';
-import { HelpfulGuides } from './components/sections/HelpfulGuides';
-import { FaqSection } from './components/sections/FaqSection';
-import { ContactSection } from './components/sections/ContactSection';
-import { Footer } from './components/layout/Footer';
-import { CarePackageDetailsModal } from './components/modals/CarePackageDetailsModal';
-import { VerificationModal } from './components/modals/VerificationModal';
-import { BookingModal } from './components/modals/BookingModal';
-import { useBodyScrollLock } from './hooks/useBodyScrollLock';
-import type { ServicePackage } from './types/careqik';
+import { useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Navbar } from "./components/layout/Navbar";
+import { Hero } from "./components/sections/Hero";
+import { QuickTrustHighlights } from "./components/sections/QuickTrustHighlights";
+import { WhoCareQikHelps } from "./components/sections/WhoCareQikHelps";
+import { HowCareQikWorks } from "./components/sections/HowCareQikWorks";
+import { CareOptions } from "./components/sections/CareOptions";
+import { WhyChooseCareQik } from "./components/sections/WhyChooseCareQik";
+import { FamilyUpdatesTracking } from "./components/sections/FamilyUpdatesTracking";
+import { AboutAndVerification } from "./components/sections/AboutAndVerification";
+import { MeetCoordinators } from "./components/sections/MeetCoordinators";
+import { Testimonials } from "./components/sections/Testimonials";
+import { HelpfulGuides } from "./components/sections/HelpfulGuides";
+import { FaqSection } from "./components/sections/FaqSection";
+import { ContactSection } from "./components/sections/ContactSection";
+import { Footer } from "./components/layout/Footer";
+import { CarePackageDetailsModal } from "./components/modals/CarePackageDetailsModal";
+import { VerificationModal } from "./components/modals/VerificationModal";
+import { BookingModal } from "./components/modals/BookingModal";
+import { useBodyScrollLock } from "./hooks/useBodyScrollLock";
+import { PackagesPage } from "./pages/PackagesPage";
+import { PackageDetailPage } from "./pages/PackageDetailPage";
+import { LoginPage } from "./pages/LoginPage";
+import { DashboardPage } from "./pages/DashboardPage";
+import { ReportDetailPage } from "./pages/ReportDetailPage";
+import type { ServicePackage } from "./types/careqik";
 
 /**
- * Root Application Component
+ * Landing Page View
  * Coordinates the single-page landing layout and manages modal visibility
  * with seamless modal-to-modal handoff and centralized reference-counted scroll locking.
  */
-function App() {
-  const [detailsPackage, setDetailsPackage] = useState<ServicePackage | null>(null);
-  const [pendingBookingPackage, setPendingBookingPackage] = useState<string | null>(null);
+function LandingPage() {
+  const [detailsPackage, setDetailsPackage] = useState<ServicePackage | null>(
+    null
+  );
+  const [pendingBookingPackage, setPendingBookingPackage] = useState<
+    string | null
+  >(null);
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
   const [bookingModalState, setBookingModalState] = useState<{
     isOpen: boolean;
@@ -86,7 +96,9 @@ function App() {
         />
         <WhyChooseCareQik />
         <FamilyUpdatesTracking />
-        <AboutAndVerification onOpenVerification={() => setIsVerificationOpen(true)} />
+        <AboutAndVerification
+          onOpenVerification={() => setIsVerificationOpen(true)}
+        />
         {/* Gated sections return null until approved data exists in siteConfig */}
         <MeetCoordinators />
         <Testimonials />
@@ -115,6 +127,26 @@ function App() {
         onClose={handleCloseBooking}
       />
     </div>
+  );
+}
+
+/**
+ * Root Application Router
+ * Pre-wires feature routes so parallel feature branches avoid editing App.tsx.
+ */
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/packages" element={<PackagesPage />} />
+        <Route path="/packages/:id" element={<PackageDetailPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/reports/:id" element={<ReportDetailPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 

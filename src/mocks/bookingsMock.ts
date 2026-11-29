@@ -1,0 +1,43 @@
+import type { CareBooking } from "../types/careqik";
+
+export const bookingsMock: CareBooking[] = [
+  {
+    id: "bk-1001",
+    packageId: "pkg-post-op-7d",
+    packageTitle: "Post-Surgery Home Recovery (7 Days)",
+    patientName: "Rameshwar Sharma",
+    patientAge: 71,
+    phone: "+91 98112 44510",
+    address: "Flat 402, Prestige Lakeside, Whitefield, Bengaluru 560066",
+    scheduledDate: "2026-11-30",
+    timeSlot: "09:00 AM - 10:00 AM",
+    status: "confirmed",
+    totalAmount: 8999,
+  },
+  {
+    id: "bk-1002",
+    packageId: "pkg-elder-vitals-1d",
+    packageTitle: "Senior Wellness & Vitals Check",
+    patientName: "Sulochana Iyer",
+    patientAge: 68,
+    phone: "+91 98201 77320",
+    address: "B-14, DLF Phase 4, Sector 28, Gurugram 122009",
+    scheduledDate: "2026-11-28",
+    timeSlot: "11:00 AM - 12:00 PM",
+    status: "completed",
+    totalAmount: 1299,
+  },
+  {
+    id: "bk-1003",
+    packageId: "pkg-diabetic-30d",
+    packageTitle: "Chronic Diabetes & BP Care Plan",
+    patientName: "Harish Kulkarni",
+    patientAge: 64,
+    phone: "+91 97650 31894",
+    address: "203, Kumar Park Residency, Kothrud, Pune 411038",
+    scheduledDate: "2026-12-02",
+    timeSlot: "08:00 AM - 09:00 AM",
+    status: "pending",
+    totalAmount: 5499,
+  },
+];
