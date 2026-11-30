@@ -1,4 +1,5 @@
 import { FadeIn, StaggerContainer, StaggerItem } from "../ui/MotionPrimitives";
+import { Container } from "../ui/Container";
 import { siteConfig } from "../../config/siteConfig";
 
 export const Testimonials = () => {
@@ -16,7 +17,7 @@ export const Testimonials = () => {
       id="testimonials"
       className="bg-surface-subtle border-y border-border-hairline py-20 sm:py-24"
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 xl:px-8">
+      <Container>
         <FadeIn className="max-w-2xl">
           <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold tracking-[0.1em] uppercase text-navy">
             <span className="w-2 h-2 rounded-full bg-brand-green shrink-0" aria-hidden="true" />
@@ -57,7 +58,7 @@ export const Testimonials = () => {
             </StaggerItem>
           ))}
         </StaggerContainer>
-      </div>
+      </Container>
     </section>
   );
 };

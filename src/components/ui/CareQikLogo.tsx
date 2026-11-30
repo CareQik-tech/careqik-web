@@ -53,6 +53,7 @@ export const CareQikLogo = ({
         <img
           src="/images/careqik-logo-art.svg"
           alt="CareQik — Caring for Them, Just Like You"
+          decoding="async"
           className={`${currentSize.heightClass} w-auto object-contain select-none`}
           onError={() => setImageError(true)}
         />

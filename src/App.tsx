@@ -1,77 +1,125 @@
-import { useState } from "react";
+import { Suspense, lazy, useCallback, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Navbar } from "./components/layout/Navbar";
-import { Hero } from "./components/sections/Hero";
+import { Footer } from "./components/layout/Footer";
+import { HeroSection } from "./components/sections/HeroSection";
 import { QuickTrustHighlights } from "./components/sections/QuickTrustHighlights";
 import { WhoCareQikHelps } from "./components/sections/WhoCareQikHelps";
-import { HowCareQikWorks } from "./components/sections/HowCareQikWorks";
-import { CareOptions } from "./components/sections/CareOptions";
-import { WhyChooseCareQik } from "./components/sections/WhyChooseCareQik";
-import { FamilyUpdatesTracking } from "./components/sections/FamilyUpdatesTracking";
-import { AboutAndVerification } from "./components/sections/AboutAndVerification";
+import { HowCareQikWorksSection } from "./components/sections/HowCareQikWorksSection";
+import { CareOptionsSection } from "./components/sections/CareOptionsSection";
+import { CarePromiseSection } from "./components/sections/CarePromiseSection";
+import { CareJourneySection } from "./components/sections/CareJourneySection";
+import { AboutSection } from "./components/sections/AboutSection";
 import { MeetCoordinators } from "./components/sections/MeetCoordinators";
 import { Testimonials } from "./components/sections/Testimonials";
 import { HelpfulGuides } from "./components/sections/HelpfulGuides";
 import { FaqSection } from "./components/sections/FaqSection";
 import { ContactSection } from "./components/sections/ContactSection";
-import { Footer } from "./components/layout/Footer";
-import { CarePackageDetailsModal } from "./components/modals/CarePackageDetailsModal";
-import { VerificationModal } from "./components/modals/VerificationModal";
-import { BookingModal } from "./components/modals/BookingModal";
 import { useBodyScrollLock } from "./hooks/useBodyScrollLock";
-import { PackagesPage } from "./pages/PackagesPage";
-import { PackageDetailPage } from "./pages/PackageDetailPage";
-import { LoginPage } from "./pages/LoginPage";
-import { DashboardPage } from "./pages/DashboardPage";
-import { ReportDetailPage } from "./pages/ReportDetailPage";
 import type { ServicePackage } from "./types/careqik";
 
+// Code-split interaction-only modals and secondary portal routes so the initial landing bundle stays lean
+const CarePackageDetailsModal = lazy(
+  () => import("./components/modals/CarePackageDetailsModal")
+);
+const VerificationModal = lazy(
+  () => import("./components/modals/VerificationModal")
+);
+const BookingModal = lazy(() => import("./components/modals/BookingModal"));
+const PackagesPage = lazy(() => import("./pages/PackagesPage"));
+const PackageDetailPage = lazy(() => import("./pages/PackageDetailPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const ReportDetailPage = lazy(() => import("./pages/ReportDetailPage"));
+
 /**
- * Landing Page View
- * Coordinates the single-page landing layout and manages modal visibility
- * with seamless modal-to-modal handoff and centralized reference-counted scroll locking.
+ * Landing Page Composition
+ * Coordinates page sections, lazy-loaded modal visibility, Details -> Booking handoff,
+ * and shared reference-counted body scroll locking.
  */
 function LandingPage() {
   const [detailsPackage, setDetailsPackage] = useState<ServicePackage | null>(
     null
   );
-  const [pendingBookingPackage, setPendingBookingPackage] = useState<
-    string | null
-  >(null);
+  const [pendingBookingPackage, setPendingBookingPackage] =
+    useState<ServicePackage | null>(null);
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
   const [bookingModalState, setBookingModalState] = useState<{
     isOpen: boolean;
-    selectedPackage: string | null;
+    selectedPackage: ServicePackage | null;
   }>({
     isOpen: false,
     selectedPackage: null,
   });
 
-  const handleOpenBooking = (packageName?: string | null) => {
+  // One-way mount latches preserve exit animations once a modal has been loaded on demand
+  const [hasLoadedDetailsModal, setHasLoadedDetailsModal] = useState(false);
+  const [hasLoadedVerificationModal, setHasLoadedVerificationModal] =
+    useState(false);
+  const [hasLoadedBookingModal, setHasLoadedBookingModal] = useState(false);
+
+  const handleSelectPackage = useCallback((pkg: ServicePackage) => {
+    setHasLoadedDetailsModal(true);
+    setDetailsPackage(pkg);
+  }, []);
+
+  const handleCloseDetails = useCallback(() => {
+    setDetailsPackage(null);
+  }, []);
+
+  // Always overwrite selectedPackage explicitly (null clears prior package context for general booking)
+  const handleOpenBooking = useCallback((pkg?: ServicePackage | null) => {
+    setHasLoadedBookingModal(true);
     setBookingModalState({
       isOpen: true,
-      selectedPackage: packageName ?? null,
+      selectedPackage: pkg ?? null,
     });
-  };
+  }, []);
 
-  const handleCloseBooking = () => {
+  const handleOpenGeneralBooking = useCallback(() => {
+    handleOpenBooking(null);
+  }, [handleOpenBooking]);
+
+  // Close the dialog without immediately clearing selectedPackage so the exit transition avoids title flash
+  const handleCloseBooking = useCallback(() => {
     setBookingModalState((prev) => ({ ...prev, isOpen: false }));
-  };
+  }, []);
 
-  // Seamless transition from Package Details to Booking Modal
-  const handleBookFromDetails = (packageName: string) => {
-    setPendingBookingPackage(packageName);
-    setDetailsPackage(null); // Triggers details modal exit animation cleanly
-  };
+  // Clear selectedPackage once the exit transition finishes (unless already reopened)
+  const handleBookingExitComplete = useCallback(() => {
+    setBookingModalState((prev) =>
+      prev.isOpen ? prev : { isOpen: false, selectedPackage: null }
+    );
+  }, []);
 
-  const handleDetailsExitComplete = () => {
-    if (pendingBookingPackage) {
-      handleOpenBooking(pendingBookingPackage);
-      setPendingBookingPackage(null);
-    }
-  };
+  // Defer BookingModal open until CarePackageDetailsModal finishes its exit animation
+  const handleBookFromDetails = useCallback((pkg: ServicePackage) => {
+    setHasLoadedBookingModal(true);
+    setPendingBookingPackage(pkg);
+    setDetailsPackage(null);
+  }, []);
 
-  // Synchronize body scroll locking across all modals and sequential transitions
+  const handleDetailsExitComplete = useCallback(() => {
+    setPendingBookingPackage((pending) => {
+      if (pending) {
+        setBookingModalState({
+          isOpen: true,
+          selectedPackage: pending,
+        });
+      }
+      return null;
+    });
+  }, []);
+
+  const handleOpenVerification = useCallback(() => {
+    setHasLoadedVerificationModal(true);
+    setIsVerificationOpen(true);
+  }, []);
+
+  const handleCloseVerification = useCallback(() => {
+    setIsVerificationOpen(false);
+  }, []);
+
   const hasOpenModal = Boolean(
     detailsPackage ||
     isVerificationOpen ||
@@ -83,23 +131,21 @@ function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white text-navy flex flex-col font-sans selection:bg-brand-green/20 selection:text-navy">
-      <Navbar onOpenBooking={() => handleOpenBooking(null)} />
+      <Navbar onOpenBooking={handleOpenGeneralBooking} />
 
       <main className="flex-1">
-        <Hero />
+        <HeroSection />
         <QuickTrustHighlights />
         <WhoCareQikHelps />
-        <HowCareQikWorks />
-        <CareOptions
-          onSelectPackage={setDetailsPackage}
-          onBookPackage={(pkgName) => handleOpenBooking(pkgName)}
+        <HowCareQikWorksSection />
+        <CareOptionsSection
+          onSelectPackage={handleSelectPackage}
+          onBookPackage={handleOpenBooking}
         />
-        <WhyChooseCareQik />
-        <FamilyUpdatesTracking />
-        <AboutAndVerification
-          onOpenVerification={() => setIsVerificationOpen(true)}
-        />
-        {/* Gated sections return null until approved data exists in siteConfig */}
+        <CarePromiseSection />
+        <CareJourneySection />
+        <AboutSection onOpenVerification={handleOpenVerification} />
+        {/* Gated until approved coordinator, testimonial, and guide entries are published */}
         <MeetCoordinators />
         <Testimonials />
         <HelpfulGuides />
@@ -109,43 +155,57 @@ function LandingPage() {
 
       <Footer />
 
-      <CarePackageDetailsModal
-        selectedPackage={detailsPackage}
-        onClose={() => setDetailsPackage(null)}
-        onBook={handleBookFromDetails}
-        onExitComplete={handleDetailsExitComplete}
-      />
+      <Suspense fallback={null}>
+        {hasLoadedDetailsModal && (
+          <CarePackageDetailsModal
+            selectedPackage={detailsPackage}
+            onClose={handleCloseDetails}
+            onBook={handleBookFromDetails}
+            onExitComplete={handleDetailsExitComplete}
+          />
+        )}
 
-      <VerificationModal
-        isOpen={isVerificationOpen}
-        onClose={() => setIsVerificationOpen(false)}
-      />
+        {hasLoadedVerificationModal && (
+          <VerificationModal
+            isOpen={isVerificationOpen}
+            onClose={handleCloseVerification}
+          />
+        )}
 
-      <BookingModal
-        isOpen={bookingModalState.isOpen}
-        selectedPackage={bookingModalState.selectedPackage}
-        onClose={handleCloseBooking}
-      />
+        {hasLoadedBookingModal && (
+          <BookingModal
+            isOpen={bookingModalState.isOpen}
+            selectedPackage={bookingModalState.selectedPackage}
+            onClose={handleCloseBooking}
+            onExitComplete={handleBookingExitComplete}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }
 
 /**
  * Root Application Router
- * Pre-wires feature routes so parallel feature branches avoid editing App.tsx.
+ * Supports landing anchor/legal URLs alongside lazily loaded portal routes.
  */
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/packages" element={<PackagesPage />} />
-        <Route path="/packages/:id" element={<PackageDetailPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/reports/:id" element={<ReportDetailPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/privacy-policy" element={<LandingPage />} />
+          <Route path="/terms-and-conditions" element={<LandingPage />} />
+          <Route path="/cancellation-refund-policy" element={<LandingPage />} />
+          <Route path="/packages" element={<PackagesPage />} />
+          <Route path="/packages/:id" element={<PackageDetailPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/reports/:id" element={<ReportDetailPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

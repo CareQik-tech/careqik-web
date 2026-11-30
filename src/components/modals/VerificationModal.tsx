@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { X, ShieldCheck, Lock, MessageCircle } from "lucide-react";
+import { X, ShieldCheck, Lock } from "lucide-react";
 import { KineticButton } from "../ui/KineticButton";
+import { WhatsAppIcon } from "../ui/WhatsAppIcon";
 import { siteConfig } from "../../config/siteConfig";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 
@@ -10,10 +12,13 @@ export interface VerificationModalProps {
   onClose: () => void;
 }
 
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /**
  * CareQik Verification & Approvals Modal
  * Presents verified business credentials, ID validation processes, and privacy safeguards.
- * Handles body scroll locking and Escape key navigation.
+ * Handles portal mounting, body scroll locking, Escape/Tab focus trapping, and focus restoration.
  */
 export const VerificationModal = ({
   isOpen,
@@ -22,38 +27,97 @@ export const VerificationModal = ({
   const shouldReduceMotion = useReducedMotion();
   const config = siteConfig.verificationModal;
   const approvedCredentials = config.credentials.filter(
-    (item) => item.approvedForPublicDisplay,
+    (item) => item.approvedForPublicDisplay
   );
 
   const modalRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   // Manage reference-counted scroll locking
   useBodyScrollLock(isOpen);
 
-  // Accessibility: Handle Escape key & focus restoration
+  // Capture triggering element once on open and restore without scrolling on close
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      triggerRef.current = document.activeElement as HTMLElement | null;
+      wasOpenRef.current = true;
+
+      const focusTimer = window.setTimeout(() => {
+        if (closeButtonRef.current) {
+          closeButtonRef.current.focus({ preventScroll: true });
+          return;
+        }
+        const focusable =
+          modalRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+        if (focusable && focusable.length > 0) {
+          focusable[0]?.focus({ preventScroll: true });
+        }
+      }, 40);
+
+      return () => window.clearTimeout(focusTimer);
+    }
+
+    if (!isOpen && wasOpenRef.current) {
+      wasOpenRef.current = false;
+      if (triggerRef.current?.isConnected) {
+        triggerRef.current.focus({ preventScroll: true });
+      }
+      triggerRef.current = null;
+    }
+  }, [isOpen]);
+
+  // Escape dismissal and keyboard focus trap while open
   useEffect(() => {
     if (!isOpen) return;
 
-    triggerRef.current = document.activeElement as HTMLElement;
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
+        onCloseRef.current();
+        return;
+      }
+
+      if (e.key === "Tab" && modalRef.current) {
+        const focusable =
+          modalRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+        if (!focusable || focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const activeElement = document.activeElement;
+
+        if (!modalRef.current.contains(activeElement)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+          return;
+        }
+
+        if (e.shiftKey) {
+          if (activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
     document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
 
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      if (triggerRef.current) {
-        triggerRef.current.focus({ preventScroll: true });
-      }
-    };
-  }, [isOpen, onClose]);
+  if (typeof document === "undefined") {
+    return null;
+  }
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -66,7 +130,7 @@ export const VerificationModal = ({
           {/* Backdrop Overlay */}
           <div
             onClick={onClose}
-            className="fixed inset-0 bg-navy/45 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#0F172A]/50 backdrop-blur-[2px]"
             aria-hidden="true"
           />
 
@@ -93,7 +157,7 @@ export const VerificationModal = ({
             }
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[88vh] bg-white rounded-2xl border border-border-hairline flex flex-col overflow-hidden shadow-2xl relative my-auto z-10"
+            className="w-full max-w-2xl max-h-[88vh] bg-white rounded-2xl border border-slate-200/80 flex flex-col overflow-hidden shadow-2xl relative my-auto z-10"
           >
             {/* Modal Header */}
             <div className="p-6 pb-5 border-b border-border-hairline flex items-start justify-between gap-4 sticky top-0 bg-white z-10">
@@ -110,10 +174,11 @@ export const VerificationModal = ({
               </div>
 
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
                 aria-label="Close verification details"
-                className="p-2 rounded-lg text-slate-400 hover:text-navy hover:bg-surface-subtle transition-colors shrink-0 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] -mr-1.5 -mt-1.5 rounded-xl inline-flex items-center justify-center text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14C38E] focus-visible:ring-offset-2"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -223,9 +288,9 @@ export const VerificationModal = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 leadingIcon={
-                  <MessageCircle className="w-5 h-5 shrink-0 text-navy group-hover:scale-105 transition-transform duration-200" aria-hidden="true" />
+                  <WhatsAppIcon className="w-[18px] h-[18px] block shrink-0 text-[#0F172A]" />
                 }
-                className="text-sm sm:text-base px-5 py-3 shrink-0"
+                className="min-h-[46px] px-5 rounded-xl text-[14.5px] font-semibold [&>span]:gap-2.5 hover:bg-[#14C38E]/90 shadow-2xs shrink-0"
               >
                 Contact Our Team
               </KineticButton>
@@ -233,7 +298,8 @@ export const VerificationModal = ({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 
