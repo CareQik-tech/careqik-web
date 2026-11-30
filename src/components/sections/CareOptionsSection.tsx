@@ -28,10 +28,6 @@ const CareGuidanceBanner: React.FC = () => {
   return (
     <div className="mt-8 sm:mt-10 rounded-2xl bg-[#F8FAFC] border border-[#14C38E]/25 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
       <div className="max-w-xl">
-        <span
-          aria-hidden="true"
-          className="mb-3 block h-[2px] w-7 rounded-full bg-[#14C38E]"
-        />
         <h3 className="text-[20px] sm:text-[22px] font-semibold text-[#0F172A] leading-snug">
           {guidanceBanner.heading}
         </h3>
