@@ -8,7 +8,7 @@ Official web application for **CareQik Private Limited** (`careqik.com`), a dedi
 
 ## Tech Stack
 
-- **Framework:** [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/) (`strict`, `verbatimModuleSyntax`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`)
+- **Framework:** [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/) (`verbatimModuleSyntax`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`)
 - **Build Tool:** [Vite 8](https://vite.dev/)
 - **Styling:** [Tailwind CSS v4](https://tailwindcss.com/) via `@tailwindcss/vite`
 - **Routing:** [React Router v7](https://reactrouter.com/) (`react-router-dom`)
@@ -31,13 +31,13 @@ careqik-web/
 ├── src/
 │   ├── components/
 │   │   ├── cards/
-│   │   │   ├── CareCategoryTabs.tsx            # Sticky full-width opaque category tabs
-│   │   │   ├── CarePackageCard.tsx             # Package card + standardized pricing row
+│   │   │   ├── CareCategoryTabs.tsx            # Sticky category tabs for tablet and desktop
+│   │   │   ├── CarePackageCard.tsx             # Shared package card with pricing and booking actions
 │   │   │   ├── CredentialsCard.tsx             # Credentials & Service Standards card
 │   │   │   └── JourneyTimelineCard.tsx         # 8-step vertical care milestone card
 │   │   ├── layout/
 │   │   │   ├── Footer.tsx                      # 4-column footer + lazy Legal Policy reader
-│   │   │   └── Navbar.tsx                      # Sticky header + scroll-locked mobile drawer
+│   │   │   └── Navbar.tsx                      # Fixed mobile header and drawer, sticky desktop header
 │   │   ├── modals/
 │   │   │   ├── BookingModal.tsx                # Consolidated WhatsApp / Call booking modal
 │   │   │   ├── CarePackageDetailsModal.tsx     # Package overview modal & booking handoff
@@ -46,20 +46,20 @@ careqik-web/
 │   │   ├── sections/
 │   │   │   ├── AboutSection.tsx                # About CareQik, verification CTA & notice
 │   │   │   ├── CareJourneySection.tsx          # 8-step timeline + 2:3 journey illustration
-│   │   │   ├── CareOptionsSection.tsx          # 21-package catalog with subgrid & centering
-│   │   │   ├── CarePromiseSection.tsx          # 4 CareQik Promise value pillars
-│   │   │   ├── ContactSection.tsx              # WhatsApp, Voice Call & Email cards
+│   │   │   ├── CareOptionsSection.tsx          # 21 packages in mobile carousels and tabbed grids
+│   │   │   ├── CarePromiseSection.tsx          # 4 value pillars with mobile carousel
+│   │   │   ├── ContactSection.tsx              # WhatsApp card and responsive call and email links
 │   │   │   ├── FaqSection.tsx                  # Sticky intro + 10-item ARIA FAQ accordion
 │   │   │   ├── HelpfulGuides.tsx               # Gated Health Guides section placeholder
 │   │   │   ├── HeroSection.tsx                 # Above-the-fold Hero copy, CTAs & visual
-│   │   │   ├── HowCareQikWorksSection.tsx      # 4-step workflow + desktop gap arrows
+│   │   │   ├── HowCareQikWorksSection.tsx      # 4-step carousel and desktop grid with gap arrows
 │   │   │   ├── MeetCoordinators.tsx            # Gated Coordinators section placeholder
 │   │   │   ├── QuickTrustHighlights.tsx        # 4-pillar trust highlights strip
 │   │   │   ├── Testimonials.tsx                # Gated Testimonials section placeholder
-│   │   │   └── WhoCareQikHelps.tsx             # Audience cards (NRI, working, outstation)
+│   │   │   └── WhoCareQikHelps.tsx             # Audience carousel on mobile and grid on larger screens
 │   │   └── ui/
 │   │       ├── CareQikLogo.tsx                 # Brand logo SVG image with geometric fallback
-│   │       ├── Container.tsx                   # Shared max-w-7xl responsive container
+│   │       ├── Container.tsx                   # Shared responsive container with a 1240px maximum
 │   │       ├── KineticButton.tsx               # Primary #14C38E CTA button component
 │   │       ├── MotionPrimitives.tsx            # FadeIn, StaggerContainer, StaggerItem
 │   │       ├── SectionEyebrow.tsx              # Editorial green bar + uppercase kicker
@@ -88,11 +88,11 @@ careqik-web/
 │   │   ├── packagesMock.ts                     # Mock portal packages
 │   │   └── reportsMock.ts                      # Mock visit reports & vitals
 │   ├── pages/
-│   │   ├── DashboardPage.tsx                   # Customer dashboard portal view
-│   │   ├── LoginPage.tsx                       # Phone/OTP login portal view
-│   │   ├── PackageDetailPage.tsx               # Portal package detail view
-│   │   ├── PackagesPage.tsx                    # Portal package catalog view
-│   │   └── ReportDetailPage.tsx                # Digital visit report view
+│   │   ├── DashboardPage.tsx                   # Customer dashboard route shell
+│   │   ├── LoginPage.tsx                       # Phone/OTP login route shell
+│   │   ├── PackageDetailPage.tsx               # Portal package detail route shell
+│   │   ├── PackagesPage.tsx                    # Portal package catalog route shell
+│   │   └── ReportDetailPage.tsx                # Digital visit report route shell
 │   ├── services/
 │   │   ├── authService.ts                      # Async OTP auth service
 │   │   ├── bookingService.ts                   # Async booking queries & creation
@@ -119,20 +119,22 @@ careqik-web/
 
 ## Key Features & Architecture
 
-- **Consolidated Booking Experience (`BookingModal`):** Single reusable modal handling both general **Book a Visit** triggers (`selectedPackage = null`) and package-specific **Book Now** flows with dynamic pre-filled WhatsApp messages (`buildWhatsAppUrl`), direct `tel:` voice call action, accessible focus trapping, focus restoration, and clean exit-state cleanup.
-- **21-Package Service Catalog (`CareOptionsSection`):** Interactive 3-category showcase (**Hourly & Doorstep Deals**, **Admission & 31-Day Live-In Care**, and **Disease / Condition-Wise Packages**) featuring sticky opaque tabs, CSS Grid `subgrid` card alignment, centered incomplete rows, and package details modal handoff.
+- **Consolidated Booking Experience (`BookingModal`)** uses one modal for general **Book a Visit** requests and package-specific **Book Now** requests. The modal offers a prefilled WhatsApp message and a direct call option, with focus trapping and restoration. **Know More** opens `CarePackageDetailsModal`, whose **Book Now** action opens booking for the same package after the details modal exits.
+- **21-Package Service Catalog (`CareOptionsSection`)** uses three categories from `src/data/carePackages.ts` (**Hourly & Doorstep Deals**, **Admission & 31-Day Live-In Care**, and **Disease / Condition-Wise Packages**). Below 768px, the categories stack vertically, each with its own horizontal snap carousel and pagination when cards overflow. At 768px and up, sticky category tabs switch a CSS Grid `subgrid` layout with centered incomplete rows. Both layouts use `CarePackageCard` and the same package actions.
+- **Mobile Navigation (`Navbar`)** keeps the header fixed below 768px and opens a scrollable drawer directly beneath it. The drawer shows its own **Book a Visit** button while the header button is hidden. Dismissing the drawer or resizing to tablet or desktop releases the page scroll lock. Section links use the measured header height to align their destinations.
+- **Responsive Landing Sections** use horizontal snap carousels with selectable pagination for **Who We Stand Beside**, **How CareQik Works**, and **The CareQik Promise** below 768px. **Contact** keeps its WhatsApp card and shows compact Call and Email rows on mobile, with full cards at 768px and up.
 - **v2.0 Legal Policy Reader (`LegalPolicyModal`):** Verbatim **Privacy Policy**, **Terms & Conditions**, and **Cancellation & Refund Policy** reader synchronized with `/privacy-policy`, `/terms-and-conditions`, and `/cancellation-refund-policy` routes.
 - **Performance & Code Splitting:**
-  - `LegalPolicyModal` (+ `src/data/legalPolicies.ts`), `BookingModal`, `CarePackageDetailsModal`, `VerificationModal`, and secondary `/pages/*` portal routes are code-split via `React.lazy` + `Suspense` so initial page loads stay fast without affecting enter/exit transitions.
+  - `LegalPolicyModal` (+ `src/data/legalPolicies.ts`), `BookingModal`, `CarePackageDetailsModal`, `VerificationModal`, and secondary portal routes such as `/packages` and `/dashboard` are lazy-loaded via `React.lazy` and `Suspense`.
   - Scroll-spy (`useActiveSection`) and sticky tab tracking use `{ passive: true }` listeners throttled with `requestAnimationFrame`.
   - Above-the-fold Hero photography sets `fetchPriority="high"` + `decoding="async"`, while below-the-fold artwork uses `loading="lazy"` + `decoding="async"` inside fixed aspect containers.
-  - All copy is separated into typed `src/data/*` modules with `// TODO (Supabase):` markers aligned to `src/services/*` for backend integration.
+  - Landing-page section copy and catalog data are maintained in typed `src/data/*` modules. The portal routes are placeholders. Async mock services for future integration live in `src/services/`.
 
 ---
 
 ## Design System Tokens
 
-Defined in `src/index.css`:
+Global tokens are defined in `src/index.css`. Components also use the dark green and orange accents.
 
 - **Typography:** `Plus Jakarta Sans` (`--font-sans`)
 - **Brand Green:** `#14C38E` (`--color-brand-green`) & accessible dark green `#0B7A58`
@@ -143,6 +145,8 @@ Defined in `src/index.css`:
 
 ## Scripts
 
+Use Node.js 20.19 or later on the 20.x line, or Node.js 22.12 or later.
+
 ```bash
 # Install dependencies
 npm install
@@ -150,8 +154,8 @@ npm install
 # Start Vite development server
 npm run dev
 
-# Type-check without emitting build artifacts
-npx tsc --noEmit
+# Type-check the app and Vite configuration
+npx tsc -b
 
 # Run Oxlint checks
 npm run lint
