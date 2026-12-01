@@ -1,10 +1,11 @@
+import { useRef, useState } from "react";
 import {
   ClipboardList,
   UserCheck,
   Building2,
   FileCheck2,
 } from "lucide-react";
-import { FadeIn, StaggerContainer, StaggerItem } from "../ui/MotionPrimitives";
+import { FadeIn } from "../ui/MotionPrimitives";
 import { Container } from "../ui/Container";
 import { SectionEyebrow } from "../ui/SectionEyebrow";
 import { WhatsAppIcon } from "../ui/WhatsAppIcon";
@@ -50,17 +51,50 @@ const getStepIcon = (step: string, iconClass: string) => {
 /**
  * How CareQik Works Section
  * Walks families through the 4-stage booking and accompaniment workflow
- * with CSS Grid subgrid alignment and non-overlapping desktop gap arrows.
+ * with mobile horizontal scroll and desktop CSS Grid subgrid alignment.
  */
 export const HowCareQikWorksSection = () => {
   const whatsappUrl = siteConfig.getWhatsAppUrl(
     HOW_IT_WORKS_INTRO.helperWhatsAppMessage
   );
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number>(0);
+
+  const handleTrackScroll = () => {
+    const container = trackRef.current;
+    if (!container) return;
+
+    const firstCard = container.firstElementChild as HTMLElement | null;
+    if (!firstCard) return;
+
+    const stepWidth = firstCard.offsetWidth + 20; // card width + gap-5 (20px)
+
+    const nextIndex = Math.round(container.scrollLeft / stepWidth);
+    const clampedIndex = Math.max(
+      0,
+      Math.min(HOW_IT_WORKS_STEPS.length - 1, nextIndex)
+    );
+    setActiveIndex(clampedIndex);
+  };
+
+  const scrollToStep = (index: number) => {
+    const container = trackRef.current;
+    if (!container) return;
+
+    const targetCard = container.children[index] as HTMLElement | undefined;
+    if (!targetCard) return;
+
+    container.scrollTo({
+      left: targetCard.offsetLeft - container.offsetLeft,
+      behavior: "smooth",
+    });
+    setActiveIndex(index);
+  };
 
   return (
     <section
       id="how-it-works"
-      className="bg-surface-subtle border-y border-border-hairline py-14 sm:py-16 lg:py-20 scroll-mt-[84px] sm:scroll-mt-[92px]"
+      className="bg-surface-subtle border-y border-border-hairline py-14 sm:py-16 lg:py-20 scroll-mt-[84px] sm:scroll-mt-[92px] overflow-x-clip"
     >
       <Container>
         <FadeIn className="max-w-3xl">
@@ -75,15 +109,20 @@ export const HowCareQikWorksSection = () => {
           </p>
         </FadeIn>
 
-        <StaggerContainer className="mt-9 sm:mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 items-stretch">
+        {/* Mobile: Normal horizontal scroll | Desktop: 4-column subgrid */}
+        <div
+          ref={trackRef}
+          onScroll={handleTrackScroll}
+          className="mt-9 sm:mt-10 flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 items-stretch overflow-x-auto md:overflow-visible pb-3 md:pb-0 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {HOW_IT_WORKS_STEPS.map((item, index) => {
             const theme = getStepTheme(item.step);
             const hasNextStep = index < HOW_IT_WORKS_STEPS.length - 1;
 
             return (
-              <StaggerItem
+              <div
                 key={item.step}
-                className="relative flex flex-col h-full md:grid md:grid-rows-[subgrid] md:row-span-3 md:gap-y-0 rounded-2xl bg-white border border-slate-200/80 p-5 xl:p-6 shadow-[0_8px_24px_-16px_rgba(15,23,42,0.08)] transition-[border-color,box-shadow] duration-200 ease-out hover:border-slate-300 hover:shadow-[0_14px_32px_-16px_rgba(15,23,42,0.12)]"
+                className="relative flex flex-col h-auto md:h-full w-[86%] md:w-auto shrink-0 snap-start min-w-0 md:grid md:grid-rows-[subgrid] md:row-span-3 md:gap-y-0 rounded-2xl bg-white border border-slate-200/80 p-5 xl:p-6 shadow-[0_8px_24px_-16px_rgba(15,23,42,0.08)] transition-[border-color,box-shadow] duration-200 ease-out hover:border-slate-300 hover:shadow-[0_14px_32px_-16px_rgba(15,23,42,0.12)]"
               >
                 <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
                   <div
@@ -126,10 +165,36 @@ export const HowCareQikWorksSection = () => {
                     </svg>
                   </span>
                 )}
-              </StaggerItem>
+              </div>
             );
           })}
-        </StaggerContainer>
+        </div>
+
+        {/* Mobile Pagination Dots */}
+        <div
+          role="tablist"
+          aria-label="How CareQik works steps"
+          className="mt-3 flex items-center justify-center gap-2 md:hidden"
+        >
+          {HOW_IT_WORKS_STEPS.map((item, index) => {
+            const isActive = activeIndex === index;
+            return (
+              <button
+                key={item.step}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={`View step ${item.step}: ${item.title}`}
+                onClick={() => scrollToStep(index)}
+                className={`h-2 rounded-full transition-all ${
+                  isActive
+                    ? "w-6 bg-[#14C38E]"
+                    : "w-2 bg-slate-300 hover:bg-slate-400"
+                }`}
+              />
+            );
+          })}
+        </div>
 
         <FadeIn className="mt-8 sm:mt-9 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-6 sm:pt-7 border-t border-slate-200/80">
           <p className="text-[15px] sm:text-base text-[#475569]">

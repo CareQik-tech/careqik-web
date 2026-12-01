@@ -21,7 +21,7 @@ export const CARE_OPTIONS_INTRO = {
   description:
     "Whether it is a brief routine check-up, a day-care procedure, or weeks of ongoing recovery, choose flexible assistance designed to take the weight off your family’s shoulders.",
   launchOfferText:
-    "AWHO Founding 500 Launch Offers active—save 30% to 60% off standard rates.",
+    "Founding 500 Launch Offers active—save 30% to 60% off standard rates.",
   guidanceBanner: {
     heading: "Need help choosing the right care plan?",
     description:

@@ -1,5 +1,6 @@
+import { useRef, useState } from "react";
 import { Globe, Briefcase, MapPin } from "lucide-react";
-import { FadeIn, StaggerContainer, StaggerItem } from "../ui/MotionPrimitives";
+import { FadeIn } from "../ui/MotionPrimitives";
 import { Container } from "../ui/Container";
 import { SectionEyebrow } from "../ui/SectionEyebrow";
 import { AUDIENCE_ITEMS, WHO_WE_HELP_INTRO } from "../../data/whoWeHelp";
@@ -45,8 +46,45 @@ const getAudienceIcon = (id: string, iconClass: string) => {
  * Highlights key audiences served: NRI families, working professionals, and outstation patients.
  */
 export const WhoCareQikHelps = () => {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number>(0);
+
+  const handleTrackScroll = () => {
+    const container = trackRef.current;
+    if (!container) return;
+
+    const firstCard = container.firstElementChild as HTMLElement | null;
+    if (!firstCard) return;
+
+    const stepWidth = firstCard.offsetWidth + 16; // card width + gap-4 (16px)
+
+    const nextIndex = Math.round(container.scrollLeft / stepWidth);
+    const clampedIndex = Math.max(
+      0,
+      Math.min(AUDIENCE_ITEMS.length - 1, nextIndex)
+    );
+    setActiveIndex(clampedIndex);
+  };
+
+  const scrollToCard = (index: number) => {
+    const container = trackRef.current;
+    if (!container) return;
+
+    const targetCard = container.children[index] as HTMLElement | undefined;
+    if (!targetCard) return;
+
+    container.scrollTo({
+      left: targetCard.offsetLeft - container.offsetLeft,
+      behavior: "smooth",
+    });
+    setActiveIndex(index);
+  };
+
   return (
-    <section id="who-we-help" className="bg-white py-14 sm:py-16 lg:py-20">
+    <section
+      id="who-we-help"
+      className="overflow-x-clip bg-white py-14 sm:py-16 lg:py-20"
+    >
       <Container>
         <FadeIn className="max-w-3xl">
           <SectionEyebrow>{WHO_WE_HELP_INTRO.eyebrow}</SectionEyebrow>
@@ -60,14 +98,22 @@ export const WhoCareQikHelps = () => {
           </p>
         </FadeIn>
 
-        <StaggerContainer className="mt-9 sm:mt-10 grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 xl:gap-7 items-stretch">
+        {/* Mobile: Normal horizontal scroll | Desktop: 3-column grid */}
+        <div
+          ref={trackRef}
+          onScroll={handleTrackScroll}
+          className="mt-8 sm:mt-10 flex md:grid md:grid-cols-3 gap-4 sm:gap-5 lg:gap-6 xl:gap-7 items-stretch overflow-x-auto md:overflow-visible pb-3 md:pb-0 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {AUDIENCE_ITEMS.map((audience) => {
             const theme =
               AUDIENCE_ICON_THEMES[audience.id] ??
               AUDIENCE_ICON_THEMES["outstation-patients"];
 
             return (
-              <StaggerItem key={audience.id} className="h-full min-w-0">
+              <div
+                key={audience.id}
+                className="w-[86%] md:w-auto shrink-0 snap-start h-auto min-w-0"
+              >
                 <div className="flex flex-col h-full rounded-2xl bg-white border border-slate-200/80 p-6 sm:p-7 shadow-[0_8px_24px_-16px_rgba(15,23,42,0.08)] transition-[border-color,box-shadow] duration-200 ease-out hover:border-slate-300 hover:shadow-[0_14px_32px_-16px_rgba(15,23,42,0.12)]">
                   <div
                     className={`w-11 h-11 rounded-xl ${theme.containerClass} flex items-center justify-center shrink-0`}
@@ -83,10 +129,36 @@ export const WhoCareQikHelps = () => {
                     {audience.description}
                   </p>
                 </div>
-              </StaggerItem>
+              </div>
             );
           })}
-        </StaggerContainer>
+        </div>
+
+        {/* Mobile Pagination Dots */}
+        <div
+          role="tablist"
+          aria-label="Who we stand beside slides"
+          className="mt-3 flex items-center justify-center gap-2 md:hidden"
+        >
+          {AUDIENCE_ITEMS.map((audience, index) => {
+            const isActive = activeIndex === index;
+            return (
+              <button
+                key={audience.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={`View ${audience.title}`}
+                onClick={() => scrollToCard(index)}
+                className={`h-2 rounded-full transition-all ${
+                  isActive
+                    ? "w-6 bg-[#14C38E]"
+                    : "w-2 bg-slate-300 hover:bg-slate-400"
+                }`}
+              />
+            );
+          })}
+        </div>
       </Container>
     </section>
   );

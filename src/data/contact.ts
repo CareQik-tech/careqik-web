@@ -20,14 +20,14 @@ export const CONTACT_SECTION_DATA = {
     descriptionPrefix:
       "Prefer speaking directly with someone? Our care desk is ready to listen at ",
     descriptionSuffix: ".",
-    ctaLabel: "Call Now",
+    ctaLabel: "Call",
   },
   emailCard: {
     title: "Email Us",
     descriptionPrefix:
       "Write to us anytime with special care requirements or corporate/hospital inquiries at ",
     descriptionSuffix: ".",
-    ctaLabel: "Send Email",
+    ctaLabel: "Email",
   },
   bottomHelperText:
     "Have a question about a booking? Our team is available to help.",

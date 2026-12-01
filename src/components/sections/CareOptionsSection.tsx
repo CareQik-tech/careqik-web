@@ -49,6 +49,104 @@ const CareGuidanceBanner: React.FC = () => {
   );
 };
 
+function getActivePackageIndex(grid: HTMLDivElement): number {
+  const firstCard = grid.children[0] as HTMLElement | undefined;
+  const secondCard = grid.children[1] as HTMLElement | undefined;
+  if (!firstCard || !secondCard) return 0;
+
+  const cardStep = secondCard.offsetLeft - firstCard.offsetLeft;
+  if (cardStep <= 0) return 0;
+
+  return Math.min(
+    grid.children.length - 1,
+    Math.max(0, Math.round(grid.scrollLeft / cardStep))
+  );
+}
+
+const mobileCategories = CARE_TABS.map(({ id, subheading }) => ({
+  id,
+  subheading,
+  packages: CARE_PACKAGES.filter((pkg) => pkg.category === id),
+}));
+
+interface CarePackageCarouselProps extends CareOptionsSectionProps {
+  heading: string;
+  packages: readonly ServicePackage[];
+}
+
+const CarePackageCarousel = ({
+  heading,
+  packages,
+  onSelectPackage,
+  onBookPackage,
+}: CarePackageCarouselProps) => {
+  const headingId = React.useId();
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [hasOverflow, setHasOverflow] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const measure = () => {
+      setHasOverflow(grid.scrollWidth - grid.clientWidth > 1);
+      setActiveIndex(getActivePackageIndex(grid));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section aria-labelledby={headingId}>
+      <div className="flex items-baseline">
+        <h3 id={headingId} className="text-lg sm:text-xl font-bold text-[#0F172A]">
+          {heading}
+        </h3>
+      </div>
+
+      <div
+        ref={gridRef}
+        onScroll={(event) =>
+          setActiveIndex(getActivePackageIndex(event.currentTarget))
+        }
+        className={`mt-4 grid items-stretch ${
+          packages.length > 1
+            ? "-mr-5 grid-flow-col auto-cols-[max(17.875rem,89%)] gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pr-5 pt-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>article]:snap-start sm:-mr-6 sm:pr-6"
+            : "grid-cols-1"
+        }`}
+      >
+        {packages.map((pkg) => (
+          <CarePackageCard
+            key={pkg.id}
+            pkg={pkg}
+            onSelect={onSelectPackage}
+            onBook={onBookPackage}
+          />
+        ))}
+      </div>
+
+      {hasOverflow && (
+        <div aria-hidden="true" className="mt-2 flex justify-center gap-1.5">
+          {packages.map((pkg, index) => (
+            <span
+              key={pkg.id}
+              className={`h-1.5 rounded-full ${
+                index === activeIndex
+                  ? "w-5 bg-brand-green"
+                  : "w-1.5 bg-slate-300"
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+};
+
 /**
  * Care Options Section
  * 3-category service catalog displaying all 21 packages with full-width opaque
@@ -223,7 +321,19 @@ export const CareOptionsSection = ({
           </div>
         </FadeIn>
 
-        <div className="mt-7 sm:mt-8">
+        <div className="mt-7 space-y-8 sm:mt-8 md:hidden">
+          {mobileCategories.map(({ id, subheading, packages }) => (
+            <CarePackageCarousel
+              key={id}
+              heading={subheading}
+              packages={packages}
+              onSelectPackage={onSelectPackage}
+              onBookPackage={onBookPackage}
+            />
+          ))}
+        </div>
+
+        <div className="mt-7 hidden sm:mt-8 md:block">
           <CareCategoryTabs
             tabs={CARE_TABS}
             activeTab={activeTab}

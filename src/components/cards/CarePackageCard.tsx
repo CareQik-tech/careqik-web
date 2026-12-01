@@ -102,7 +102,7 @@ export const CarePackageCard: React.FC<CarePackageCardProps> = ({
       ) : (
         <div className="min-h-[26px] flex items-start justify-between gap-2">
           {pkg.durationOrScope ? (
-            <span className="inline-flex items-start gap-1.5 min-w-0 text-[12.5px] font-medium leading-snug text-[#475569]">
+            <span className="inline-flex items-start gap-1.5 min-w-0 text-[12.5px] font-medium leading-snug text-[#475569] max-md:items-center max-md:shrink-0 max-md:whitespace-nowrap max-md:[&>svg]:mt-0">
               <Clock
                 className="w-4 h-4 stroke-[1.85] text-[#475569] shrink-0 mt-0.5"
                 aria-hidden="true"
@@ -114,7 +114,7 @@ export const CarePackageCard: React.FC<CarePackageCardProps> = ({
           )}
 
           {hasBadges && (
-            <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0 max-w-[76%]">
+            <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0 max-w-[76%] max-md:shrink">
               {badgePills}
             </div>
           )}

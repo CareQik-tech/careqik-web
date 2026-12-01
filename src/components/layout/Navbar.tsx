@@ -43,6 +43,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
     };
   }, []);
 
+  useEffect(() => {
+    const tablet = window.matchMedia("(min-width: 48rem)");
+    const closeDrawerOnTablet = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileMenuOpen(false);
+    };
+
+    tablet.addEventListener("change", closeDrawerOnTablet);
+    return () => tablet.removeEventListener("change", closeDrawerOnTablet);
+  }, []);
+
   // Dismiss mobile drawer on Escape key and restore focus to the menu button
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -94,10 +104,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
 
   return (
     <>
+      {/* Preserve the mobile top bar's in-flow height, including its border. */}
+      <div aria-hidden="true" className="h-[73px] sm:h-[77px] md:hidden" />
       <header
         id="site-topbar"
         ref={headerRef}
-        className={`sticky top-0 z-40 w-full transition-[background-color,box-shadow,border-color] duration-200 ${
+        data-menu-open={mobileMenuOpen}
+        className={`group/topbar sticky top-0 z-40 w-full transition-[background-color,box-shadow,border-color] duration-200 max-md:fixed max-md:inset-x-0 max-md:bg-white ${
           isScrolled
             ? "bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_8px_24px_-16px_rgba(15,23,42,0.12)]"
             : "bg-white/90 backdrop-blur-md border-b border-slate-200/60"
@@ -164,7 +177,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
           <div className="flex items-center gap-3">
             <KineticButton
               onClick={onOpenBooking}
-              className="hidden sm:inline-flex min-h-[44px] px-5 py-2.5 rounded-xl text-[15px] ease-out"
+              inert={mobileMenuOpen}
+              className={`hidden sm:inline-flex min-h-[44px] px-5 py-2.5 rounded-xl text-[15px] ease-out motion-safe:max-md:[transition-property:all,visibility] motion-safe:max-md:[transition-duration:200ms,0s] ${
+                mobileMenuOpen ? "max-md:invisible" : ""
+              }`}
             >
               {NAVBAR_BOOK_CTA_LABEL}
             </KineticButton>
@@ -190,87 +206,86 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
             </button>
           </div>
         </Container>
-      </header>
 
-      {/* Mobile Backdrop & Slide-Down Drawer (Rendered outside <header> so top-bar height measurements stay fixed) */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            key="mobile-drawer-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: shouldReduceMotion ? 0.1 : 0.2 }}
-            className="md:hidden fixed inset-0 top-[72px] sm:top-[76px] z-30"
-          >
-            <div
-              onClick={() => setMobileMenuOpen(false)}
-              className="absolute inset-0 bg-[#0F172A]/25 backdrop-blur-[1px]"
-              aria-hidden="true"
-            />
-
+        <AnimatePresence>
+          {mobileMenuOpen && (
             <motion.div
-              id="mobile-nav-menu"
-              initial={
-                shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }
-              }
-              animate={
-                shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }
-              }
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="relative border-b border-slate-200 bg-white shadow-[0_16px_40px_-16px_rgba(15,23,42,0.16)]"
+              key="mobile-drawer-overlay"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: shouldReduceMotion ? 0.1 : 0.2 }}
+              className="absolute inset-x-0 top-full mt-px h-[calc(100dvh-100%-1px)] overflow-hidden group-data-[menu-open=false]/topbar:pointer-events-none md:hidden"
             >
-              <Container className="py-4 flex flex-col gap-3">
-                <nav
-                  className="flex flex-col gap-1"
-                  aria-label="Mobile Navigation"
-                >
-                  {PRIMARY_NAV_LINKS.map((link) => {
-                    const isActive = activeSection === link.sectionId;
+              <div
+                onClick={() => setMobileMenuOpen(false)}
+                className="absolute inset-0 bg-[#0F172A]/25 backdrop-blur-[1px]"
+                aria-hidden="true"
+              />
 
-                    return (
-                      <a
-                        key={link.label}
-                        href={link.href}
-                        onClick={(e) => handleNavClick(e, link.sectionId)}
-                        aria-current={isActive ? "page" : undefined}
-                        className={`flex items-center gap-3 py-3 px-4 rounded-xl text-[15px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14C38E] ${
-                          isActive
-                            ? "bg-[#14C38E]/[0.08] text-[#0F172A]"
-                            : "text-[#475569] hover:text-[#0F172A] hover:bg-slate-50 active:bg-slate-100"
-                        }`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`w-1.5 h-4 rounded-full shrink-0 transition-opacity duration-200 ${
-                            isActive
-                              ? "bg-[#14C38E] opacity-100"
-                              : "bg-transparent opacity-0"
-                          }`}
-                        />
-                        <span>{link.label}</span>
-                      </a>
-                    );
-                  })}
-                </nav>
-
-                <div className="pt-3 border-t border-slate-200/80">
-                  <KineticButton
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      onOpenBooking?.();
-                    }}
-                    className="w-full min-h-[46px] px-5 py-3 rounded-xl text-[15px] ease-out"
+              <motion.div
+                id="mobile-nav-menu"
+                initial={
+                  shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }
+                }
+                animate={
+                  shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }
+                }
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="relative max-h-full overflow-y-auto overscroll-contain border-b border-slate-200 bg-white shadow-[0_16px_40px_-16px_rgba(15,23,42,0.16)]"
+              >
+                <Container className="py-4 flex flex-col gap-3">
+                  <nav
+                    className="flex flex-col gap-1"
+                    aria-label="Mobile Navigation"
                   >
-                    {NAVBAR_BOOK_CTA_LABEL}
-                  </KineticButton>
-                </div>
-              </Container>
+                    {PRIMARY_NAV_LINKS.map((link) => {
+                      const isActive = activeSection === link.sectionId;
+
+                      return (
+                        <a
+                          key={link.label}
+                          href={link.href}
+                          onClick={(e) => handleNavClick(e, link.sectionId)}
+                          aria-current={isActive ? "page" : undefined}
+                          className={`flex items-center gap-3 py-3 px-4 rounded-xl text-[15px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14C38E] ${
+                            isActive
+                              ? "bg-[#14C38E]/[0.08] text-[#0F172A]"
+                              : "text-[#475569] hover:text-[#0F172A] hover:bg-slate-50 active:bg-slate-100"
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`w-1.5 h-4 rounded-full shrink-0 transition-opacity duration-200 ${
+                              isActive
+                                ? "bg-[#14C38E] opacity-100"
+                                : "bg-transparent opacity-0"
+                            }`}
+                          />
+                          <span>{link.label}</span>
+                        </a>
+                      );
+                    })}
+                  </nav>
+
+                  <div className="pt-3 border-t border-slate-200/80">
+                    <KineticButton
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onOpenBooking?.();
+                      }}
+                      className="w-full min-h-[46px] px-5 py-3 rounded-xl text-[15px] ease-out group-data-[menu-open=false]/topbar:invisible group-data-[menu-open=false]/topbar:transition-none"
+                    >
+                      {NAVBAR_BOOK_CTA_LABEL}
+                    </KineticButton>
+                  </div>
+                </Container>
+              </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
+      </header>
     </>
   );
 };
